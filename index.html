@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jira Ranker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Jira Ranker</div>
+        <div class="nav-tabs">
+            <button class="nav-btn active" data-tab="queue">Очередь</button>
+            <button class="nav-btn" data-tab="settings">Настройки</button>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Вкладка Очередь -->
+        <section id="queue" class="tab-content active">
+            <div class="toolbar">
+                <div class="toolbar-actions">
+                    <button id="btn-apply" class="primary">Применить приоритеты</button>
+                    <button id="btn-cancel" class="danger hidden">Отменить изменения</button>
+                    <button id="btn-refresh">Обновить список</button>
+                </div>
+                <div class="info-block">
+                    <span id="unsaved-indicator" class="hidden">● Несохраненные изменения</span>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="search" id="search-input" placeholder="Поиск по ID или названию задачи...">
+                <div id="search-controls" class="hidden">
+                    <span id="search-counter">0 / 0</span>
+                    <button id="btn-search-prev" class="icon-btn-inline" title="Предыдущее совпадение">↑</button>
+                    <button id="btn-search-next" class="icon-btn-inline" title="Следующее совпадение">↓</button>
+                </div>
+            </div>
+            <div id="progress-container" class="hidden">
+                <div class="progress-info">Синхронизация... <span id="progress-text">0/0</span></div>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="list-summary">Загружено задач: <strong id="main-task-count">0</strong></div>
+
+            <div id="task-list" class="task-list">
+                <!-- Сюда добавляются карточки задач -->
+            </div>
+        </section>
+
+        <!-- Вкладка Настройки -->
+        <section id="settings" class="tab-content">
+            <div class="settings-container">
+                
+                <div class="settings-group">
+                    <h3>Параметры подключения к Jira</h3>
+                    <label>
+                        Базовый URL:
+                        <input type="url" id="set-url" placeholder="https://jira.example.com" required>
+                    </label>
+                    <label>
+                        Токен авторизации (PAT):
+                        <div class="password-wrapper">
+                            <input type="password" id="set-pat" placeholder="Ваш Personal Access Token" required>
+                            <button type="button" id="toggle-pat" class="icon-btn">👁</button>
+                        </div>
+                        <div class="pat-help-block">
+                            <a href="#" id="pat-help-link" class="pat-link">❓ Где взять токен?</a>
+                            <div id="pat-help-text" class="pat-help-text hidden">
+                                <ol>
+                                    <li>Убедитесь, что выше правильно указан базовый URL.</li>
+                                    <li>Нажмите кнопку ниже, чтобы открыть настройки вашего профиля Jira.</li>
+                                    <li>Нажмите <b>«Create token»</b> (Создать токен), введите имя и нажмите Create.</li>
+                                    <li>Скопируйте полученный код и вставьте его в поле выше.</li>
+                                </ol>
+                                <button type="button" id="btn-open-pat-page" class="secondary-btn">Открыть страницу генерации токена</button>
+                            </div>
+                        </div>
+                    </label>
+                    <div class="connection-action">
+                        <button id="btn-check-conn">Проверить соединение</button>
+                        <span id="conn-status"></span>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Параметры выборки данных (JQL)</h3>
+                    <label>
+                        JQL-запрос:
+                        <textarea id="set-jql" rows="3" placeholder="status in (&quot;Backlog&quot;, &quot;To Do&quot;) ORDER BY Rank ASC"></textarea>
+                    </label>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Настройка полей</h3>
+                    <label>
+                        Идентификатор целевого поля ранга (Target Rank Custom Field):
+                        <input type="text" id="set-rank-field" placeholder="cf[16080] или customfield_16080" required>
+                        <small>В это поле будут записываться числовые значения ранга.</small>
+                    </label>
+                    <label>
+                        Порядок сортировки по полю приоритета:
+                        <select id="set-rank-order">
+                            <option value="ASC">По возрастанию (ASC)</option>
+                            <option value="DESC">По убыванию (DESC)</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="settings-actions">
+                    <button id="btn-save-settings" class="primary">Сохранить конфигурацию</button>
+                    <button id="btn-reset-settings" class="danger">Сбросить по умолчанию</button>
+                    <button id="btn-debug-export" class="secondary-btn" title="Скачать логи отладки">🐞 Скачать логи ошибок</button>
+                </div>
+                
+                <div class="app-version-block" style="text-align: center; margin-top: 30px; color: var(--text-secondary); font-size: 13px;">
+                    Jira Ranker v<span id="app-version-text">1.1.0</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="sortable.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
