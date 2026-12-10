@@ -65,6 +65,7 @@ const AppState = {
     tasks: [],
     modifiedTasks: new Map(), // key -> new rank
     isDirty: false,
+    useMock: false,
     sortableInstance: null,
     isSyncing: false
 };
@@ -78,9 +79,9 @@ function qa(selector) { return document.querySelectorAll(selector); }
 function init() {
     loadSettings();
     bindEvents();
-    if (AppState.settings.url && AppState.settings.pat && AppState.settings.rankField) {
+    if (AppState.useMock || (AppState.settings.url && AppState.settings.pat && AppState.settings.rankField)) {
         switchTab('queue');
-        if (!AppState.useMock) fetchTasks();
+        fetchTasks();
     } else {
         switchTab('settings');
     }
@@ -198,6 +199,8 @@ function loadSettings() {
     getEl('set-jql').value = AppState.settings.jql;
     getEl('set-rank-field').value = AppState.settings.rankField;
     getEl('set-rank-order').value = AppState.settings.rankOrder || 'ASC';
+    AppState.useMock = AppState.settings.testMode === true;
+    getEl('set-test-mode').checked = AppState.useMock;
 }
 
 function saveSettings() {
@@ -214,12 +217,14 @@ function saveSettings() {
         pat: getEl('set-pat').value.trim(),
         jql: getEl('set-jql').value.trim(),
         rankField: rawRankField,
-        rankOrder: getEl('set-rank-order').value
+        rankOrder: getEl('set-rank-order').value,
+        testMode: getEl('set-test-mode').checked
     };
+    AppState.useMock = AppState.settings.testMode;
     localStorage.setItem('jira_ranker_settings', JSON.stringify(AppState.settings));
     alert('Настройки сохранены');
     
-    if (AppState.settings.url && AppState.settings.pat) {
+    if (AppState.useMock || (AppState.settings.url && AppState.settings.pat)) {
         switchTab('queue');
         fetchTasks();
     }
@@ -309,6 +314,32 @@ async function fetchTasks() {
     AppState.isDirty = false;
     updateDirtyIndicator();
     setProgress(0, 0);
+
+    if (AppState.useMock) {
+        AppState.tasks = Array.from({ length: 50 }, (_, index) => {
+            const number = index + 1;
+            return {
+                key: `TEST-${String(number).padStart(3, '0')}`,
+                summary: [
+                    'Подготовить отчет по мониторингу', 'Обновить интеграцию с Jira',
+                    'Проверить обработку очереди событий', 'Исправить отображение приоритета',
+                    'Добавить проверку входных данных'
+                ][index % 5] + ` — пример ${number}`,
+                issuetype: index % 7 === 0 ? 'Bug' : 'Task',
+                status: ['К выполнению', 'В работе', 'Готово к анализу'][index % 3],
+                created: new Date(Date.UTC(2025, 0, 1 + index)).toISOString(),
+                rank: number * 10,
+                isSubtask: false,
+                parentKey: null,
+                parentSummary: null
+            };
+        });
+        sortTasks();
+        renderTasks();
+        getEl('btn-refresh').textContent = 'Обновить список';
+        getEl('btn-refresh').disabled = false;
+        return;
+    }
 
     const fields = ['issuekey', 'summary', 'status', 'issuetype'];
     if (AppState.settings.rankField) fields.push(AppState.settings.rankField);
